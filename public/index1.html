@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Tarjeta - Alquiler de Baterías</title>
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: #009ee3;
+            outline: none;
+        }
+        button {
+            background-color: #009ee3;
+            color: white;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #007ab7;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .error {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 5px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 4px;
+            border-left: 4px solid #d32f2f;
+        }
+        .success {
+            color: #388e3c;
+            font-size: 14px;
+            margin-top: 5px;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 4px;
+            border-left: 4px solid #388e3c;
+        }
+        .info {
+            color: #1976d2;
+            font-size: 14px;
+            margin-top: 5px;
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+            border-left: 4px solid #1976d2;
+        }
+        #user-info {
+            background-color: #e7f3ff;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border-left: 4px solid #009ee3;
+        }
+        #messages {
+            margin-top: 20px;
+        }
+        .card-row {
+            display: flex;
+            gap: 15px;
+        }
+        .card-row .form-group {
+            flex: 1;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Registro de Tarjeta</h1>
+            <p>Alquiler de Baterías - Complete sus datos de pago</p>
+        </div>
+
+        <div id="user-info" class="info">
+            Cargando información del usuario...
+        </div>
+        
+        <form id="payment-form">
+            <div class="form-group">
+                <label for="cardNumber">Número de la tarjeta *</label>
+                <input type="text" id="cardNumber" placeholder="5031 7557 3453 0604" required />
+            </div>
+
+            <div class="form-group">
+                <label for="cardholderName">Titular de la tarjeta *</label>
+                <input type="text" id="cardholderName" placeholder="JUAN PEREZ" required />
+            </div>
+
+            <div class="card-row">
+                <div class="form-group">
+                    <label for="cardExpirationMonth">Mes de vencimiento *</label>
+                    <select id="cardExpirationMonth" required>
+                        <option value="">Mes</option>
+                        <option value="01">01 - Enero</option>
+                        <option value="02">02 - Febrero</option>
+                        <option value="03">03 - Marzo</option>
+                        <option value="04">04 - Abril</option>
+                        <option value="05">05 - Mayo</option>
+                        <option value="06">06 - Junio</option>
+                        <option value="07">07 - Julio</option>
+                        <option value="08">08 - Agosto</option>
+                        <option value="09">09 - Septiembre</option>
+                        <option value="10">10 - Octubre</option>
+                        <option value="11">11 - Noviembre</option>
+                        <option value="12">12 - Diciembre</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cardExpirationYear">Año de vencimiento *</label>
+                    <select id="cardExpirationYear" required>
+                        <option value="">Año</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                        <option value="2030">2030</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="securityCode">CVV *</label>
+                    <input type="text" id="securityCode" placeholder="123" maxlength="4" required />
+                </div>
+            </div>
+
+            <div class="card-row">
+                <div class="form-group">
+                    <label for="identificationType">Tipo de documento *</label>
+                    <select id="identificationType" required>
+                        <option value="">Seleccione tipo</option>
+                        <option value="CC">Cédula de Ciudadanía</option>
+                        <option value="CE">Cédula de Extranjería</option>
+                        <option value="NIT">NIT</option>
+                        <option value="PP">Pasaporte</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="identificationNumber">Número de documento *</label>
+                    <input type="text" id="identificationNumber" placeholder="1234567890" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cardholderEmail">Email *</label>
+                <input type="email" id="cardholderEmail" placeholder="usuario@email.com" required />
+            </div>
+
+            <div class="form-group">
+                <button type="submit" id="submit-btn">Registrar Tarjeta</button>
+            </div>
+        </form>
+
+        <div id="messages"></div>
+
+        <!-- Información de ayuda -->
+        <div style="margin-top: 30px; padding: 15px; background: #fff3cd; border-radius: 6px; border-left: 4px solid #ffc107;">
+            <h4 style="margin-top: 0; color: #856404;">💡 Datos de prueba:</h4>
+            <p style="margin: 5px 0; font-size: 14px; color: #856404;">
+                <strong>Tarjeta:</strong> 5031 7557 3453 0604<br>
+                <strong>Vencimiento:</strong> 11/2025<br>
+                <strong>CVV:</strong> 123<br>
+                <strong>Documento:</strong> 1234567890
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // CONFIGURACIÓN DE MERCADO PAGO
+        // =============================================
+        const mp = new MercadoPago('TEST-2d2a28d9-e853-4ef8-95e6-2e4b884e5d59', {
+            locale: 'es-CO'
+        });
+
+        // =============================================
+        // OBTENER PARÁMETROS DE LA URL
+        // =============================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        const customerId = urlParams.get('customerId');
+
+        console.log('🔧 Configuración inicial:');
+        console.log('   - User ID:', userId);
+        console.log('   - Customer ID:', customerId);
+
+        // =============================================
+        // INICIALIZACIÓN DE LA PÁGINA
+        // =============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+
+        function initializePage() {
+            // Mostrar información del usuario
+            if (userId && customerId) {
+                document.getElementById('user-info').innerHTML = `
+                    <strong>👤 Usuario:</strong> ${userId}<br>
+                    <strong>🆔 Customer ID:</strong> ${customerId}<br>
+                    <small>Complete el formulario para registrar su tarjeta</small>
+                `;
+            } else {
+                document.getElementById('user-info').innerHTML = `
+                    <div class="error">
+                        ❌ Error: No se encontró información del usuario.<br>
+                        Vuelva a escanear el QR código o contacte al soporte.
+                    </div>
+                `;
+                document.getElementById('submit-btn').disabled = true;
+            }
+
+            // Configurar el evento del formulario
+            document.getElementById('payment-form').addEventListener('submit', handleFormSubmit);
+            
+            // Establecer valores por defecto para pruebas
+            setTestValues();
+        }
+
+        function setTestValues() {
+            // Solo establecer valores de prueba si estamos en desarrollo
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                document.getElementById('cardNumber').value = '5031755734530604';
+                document.getElementById('cardholderName').value = 'JUAN PEREZ';
+                document.getElementById('cardExpirationMonth').value = '11';
+                document.getElementById('cardExpirationYear').value = '2025';
+                document.getElementById('securityCode').value = '123';
+                document.getElementById('identificationType').value = 'CC';
+                document.getElementById('identificationNumber').value = '1234567890';
+                document.getElementById('cardholderEmail').value = 'test@test.com';
+                
+                showMessage('💡 Se han cargado datos de prueba. Puede modificarlos si lo desea.', 'info');
+            }
+        }
+
+        // =============================================
+        // MANEJO DEL ENVÍO DEL FORMULARIO
+        // =============================================
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const submitButton = document.getElementById('submit-btn');
+            submitButton.disabled = true;
+            submitButton.textContent = '⏳ Procesando...';
+            
+            try {
+                // Validar que tenemos los IDs necesarios
+                if (!userId || !customerId) {
+                    throw new Error('Falta información del usuario. Recargue la página.');
+                }
+
+                // Obtener y validar datos del formulario
+                const cardData = getFormData();
+                validateFormData(cardData);
+                
+                console.log('💳 Datos de tarjeta capturados:', {
+                    ...cardData,
+                    cardNumber: cardData.cardNumber.substring(0, 6) + '...' + cardData.cardNumber.substring(12)
+                });
+
+                // Generar token con MercadoPago
+                const tokenResult = await generateCardToken(cardData);
+                
+                console.log('🔐 Token generado:', {
+                    token: tokenResult.id.substring(0, 20) + '...',
+                    length: tokenResult.id.length,
+                    valid: tokenResult.id.length > 35 && tokenResult.id.startsWith('ff')
+                });
+
+                // Enviar token al backend
+                await registerCardInBackend(tokenResult.id, cardData);
+                
+            } catch (error) {
+                console.error('❌ Error en el proceso:', error);
+                showMessage('❌ ' + error.message, 'error');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Registrar Tarjeta';
+            }
+        }
+
+        function getFormData() {
+            return {
+                cardNumber: document.getElementById('cardNumber').value.replace(/\s/g, ''),
+                cardholderName: document.getElementById('cardholderName').value,
+                cardExpirationMonth: document.getElementById('cardExpirationMonth').value,
+                cardExpirationYear: document.getElementById('cardExpirationYear').value,
+                securityCode: document.getElementById('securityCode').value,
+                identificationType: document.getElementById('identificationType').value,
+                identificationNumber: document.getElementById('identificationNumber').value,
+                cardholderEmail: document.getElementById('cardholderEmail').value
+            };
+        }
+
+        function validateFormData(data) {
+            const requiredFields = [
+                'cardNumber', 'cardholderName', 'cardExpirationMonth', 
+                'cardExpirationYear', 'securityCode', 'identificationType', 
+                'identificationNumber', 'cardholderEmail'
+            ];
+
+            for (const field of requiredFields) {
+                if (!data[field] || data[field].trim() === '') {
+                    throw new Error(`El campo ${field} es obligatorio`);
+                }
+            }
+
+            // Validar formato de tarjeta (mínimo 13 dígitos)
+            if (!/^\d{13,19}$/.test(data.cardNumber)) {
+                throw new Error('El número de tarjeta debe tener entre 13 y 19 dígitos');
+            }
+
+            // Validar CVV (3 o 4 dígitos)
+            if (!/^\d{3,4}$/.test(data.securityCode)) {
+                throw new Error('El CVV debe tener 3 o 4 dígitos');
+            }
+
+            // Validar email
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.cardholderEmail)) {
+                throw new Error('El email no tiene un formato válido');
+            }
+        }
+
+        // =============================================
+        // GENERACIÓN DE TOKEN CON MERCADO PAGO
+        // =============================================
+        async function generateCardToken(cardData) {
+            console.log('🔄 Generando token con MercadoPago...');
+            
+            try {
+                const tokenResult = await mp.createCardToken({
+                    cardNumber: cardData.cardNumber,
+                    cardholderName: cardData.cardholderName,
+                    cardExpirationMonth: cardData.cardExpirationMonth,
+                    cardExpirationYear: cardData.cardExpirationYear,
+                    securityCode: cardData.securityCode,
+                    identificationType: cardData.identificationType,
+                    identificationNumber: cardData.identificationNumber
+                });
+
+                console.log('✅ Respuesta de createCardToken:', {
+                    hasToken: !!tokenResult.id,
+                    tokenLength: tokenResult.id ? tokenResult.id.length : 0,
+                    error: tokenResult.error
+                });
+
+                if (!tokenResult.id) {
+                    throw new Error(tokenResult.error?.message || 'No se pudo generar el token de la tarjeta');
+                }
+
+                // Validar que el token tenga el formato correcto
+                if (tokenResult.id.length < 35 || !tokenResult.id.startsWith('ff')) {
+                    console.warn('⚠️ Token con formato inusual:', tokenResult.id);
+                }
+
+                return tokenResult;
+
+            } catch (error) {
+                console.error('❌ Error en createCardToken:', error);
+                throw new Error('Error al comunicarse con MercadoPago: ' + error.message);
+            }
+        }
+
+        // =============================================
+        // REGISTRO EN EL BACKEND
+        // =============================================
+        async function registerCardInBackend(token, cardData) {
+            console.log('📤 Enviando token al backend...', {
+                tokenLength: token.length,
+                tokenPreview: token.substring(0, 20) + '...'
+            });
+
+            showMessage('⏳ Registrando tarjeta en el sistema...', 'info');
+
+            try {
+                const response = await fetch(`/api/customers/${customerId}/cards`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        token: token,
+                        userId: userId,
+                        cardholderName: cardData.cardholderName,
+                        cardholderEmail: cardData.cardholderEmail,
+                        identificationNumber: cardData.identificationNumber,
+                        identificationType: cardData.identificationType
+                    })
+                });
+
+                console.log('📥 Respuesta del backend:', {
+                    status: response.status,
+                    ok: response.ok
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Error del servidor: ${response.status} - ${errorText}`);
+                }
+
+                const data = await response.json();
+                console.log('✅ Respuesta completa del backend:', data);
+
+                if (data.success) {
+                    showMessage('✅ ¡Tarjeta registrada exitosamente! Ahora puedes alquilar baterías.', 'success');
+                    
+                    if (data.card) {
+                        showMessage(`💳 Tarjeta terminada en ${data.card.last_four_digits} registrada correctamente`, 'success');
+                    }
+
+                    // Redirigir después de 3 segundos
+                    setTimeout(() => {
+                        window.location.href = `/success.html?userId=${userId}`;
+                    }, 3000);
+
+                } else {
+                    throw new Error(data.error || 'Error desconocido del servidor');
+                }
+
+            } catch (error) {
+                console.error('❌ Error en la comunicación con el backend:', error);
+                throw new Error('No se pudo registrar la tarjeta: ' + error.message);
+            }
+        }
+
+        // =============================================
+        // FUNCIONES AUXILIARES
+        // =============================================
+        function showMessage(message, type) {
+            const messagesDiv = document.getElementById('messages');
+            const messageElement = document.createElement('div');
+            messageElement.className = type;
+            messageElement.innerHTML = message;
+            messagesDiv.appendChild(messageElement);
+            
+            // Desplazar hacia el mensaje
+            messageElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            // Auto-eliminar mensajes después de 8 segundos (excepto success)
+            if (type !== 'success') {
+                setTimeout(() => {
+                    if (messageElement.parentNode) {
+                        messageElement.parentNode.removeChild(messageElement);
+                    }
+                }, 8000);
+            }
+        }
+
+        // Formatear número de tarjeta mientras se escribe
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '').replace(/\D/g, '');
+            let formattedValue = '';
+            
+            for (let i = 0; i < value.length; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            
+            e.target.value = formattedValue;
+        });
+    </script>
+</body>
+</html>

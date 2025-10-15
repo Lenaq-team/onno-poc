@@ -1,0 +1,50 @@
+{
+  "name": "mercadopago-poc",
+  "version": "1.0.0",
+  "description": "POC para cobros con tarjetas almacenadas en MercadoPago",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc && tsc-alias",
+    "start": "node dist/app.js",
+    "dev": "nodemon --exec \"ts-node -r tsconfig-paths/register src/app.ts\"",
+    "dev:build": "tsc --watch",
+    "clean": "rm -rf dist",
+    "prestart": "npm run build",
+    "migrate:latest": "ts-node -r tsconfig-paths/register node_modules/.bin/knex migrate:latest",
+    "migrate:rollback": "ts-node -r tsconfig-paths/register node_modules/.bin/knex migrate:rollback",
+    "migrate:make": "ts-node -r tsconfig-paths/register node_modules/.bin/knex migrate:make",
+    "seed:run": "ts-node -r tsconfig-paths/register node_modules/.bin/knex seed:run",
+    "seed:make": "ts-node -r tsconfig-paths/register node_modules/.bin/knex seed:make",
+    "setup:test-complete-flow": "rm database.sqlite && npm run migrate:latest && npm run seed:run",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "knex": "^3.1.0",
+    "mercadopago": "^2.9.0",
+    "sqlite3": "^5.1.7",
+    "uuid": "^13.0.0",
+    "winston": "^3.18.3"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.8.1",
+    "@types/cors": "^2.8.17",
+    "@types/dotenv": "^8.2.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.0",
+    "@types/uuid": "^10.0.0",
+    "nodemon": "^3.1.10",
+    "ts-node": "^10.9.0",
+    "tsc-alias": "^1.8.16",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.3.0"
+  }
+}

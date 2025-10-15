@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug MercadoPago - Formulario Corregido</title>
+    <script src="https://sdk.mercadopago.com/js/v2"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 500px; margin: 0 auto; }
+        .card-field { 
+            border: 1px solid #ccc; 
+            padding: 10px; 
+            margin: 10px 0; 
+            height: 40px;
+            border-radius: 4px;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #009ee3;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Registro de Tarjeta - Alquiler de Baterías</h1>
+    
+    <div id="status" class="success">Inicializando MercadoPago...</div>
+    
+    <form id="payment-form">
+        <!-- Campos de tarjeta que usan DIV -->
+        <div id="cardNumber" class="card-field"></div>
+        <div id="expirationDate" class="card-field"></div>
+        <div id="securityCode" class="card-field"></div>
+        
+        <!-- Campos que deben ser SELECT -->
+        <select id="installments">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+        </select>
+        <select id="issuer" style="display: none;"></select>
+        
+        <!-- Campos de texto normales -->
+        <input type="text" id="cardholderName" placeholder="Nombre del titular (ej: JUAN PEREZ)">
+        <input type="email" id="cardholderEmail" placeholder="Email (ej: test@test.com)">
+        
+        <!-- Campos de identificación -->
+        <select id="identificationType">
+            <option value="">Seleccione tipo de documento</option>
+            <option value="CC">Cédula de Ciudadanía</option>
+            <option value="CE">Cédula de Extranjería</option>
+            <option value="NIT">NIT</option>
+        </select>
+        
+        <input type="text" id="identificationNumber" placeholder="Número de documento (ej: 1234567890)">
+        
+        <button type="submit" id="submit-btn">Registrar Tarjeta</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script>
+        // REEMPLAZA CON TU PUBLIC KEY REAL
+        const publicKey = 'TEST-2d2a28d9-e853-4ef8-95e6-2e4b884e5d59';
+        
+        console.log('🔧 Inicializando MercadoPago con key:', publicKey);
+        
+        // Función para mostrar mensajes
+        function showMessage(message, type = 'success') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        try {
+            const mp = new MercadoPago(publicKey, {
+                locale: 'es-CO'
+            });
+            
+            console.log('✅ MercadoPago inicializado');
+            document.getElementById('status').textContent = 'MercadoPago inicializado - Cargando formulario...';
+            
+            // CONFIGURACIÓN CORREGIDA - CAMPOS CORRECTOS
+            const cardForm = mp.cardForm({
+                amount: '100.00',
+                iframe: true,
+                form: {
+                    id: 'payment-form',
+                    // Campos que usan DIV
+                    cardNumber: {
+                        id: 'cardNumber',
+                        placeholder: 'Número de tarjeta',
+                    },
+                    expirationDate: {
+                        id: 'expirationDate', 
+                        placeholder: 'MM/YYYY',
+                    },
+                    securityCode: {
+                        id: 'securityCode',
+                        placeholder: 'Código de seguridad',
+                    },
+                    // Campos que usan INPUT
+                    cardholderName: {
+                        id: 'cardholderName',
+                        placeholder: 'Titular de la tarjeta',
+                    },
+                    cardholderEmail: {
+                        id: 'cardholderEmail',
+                        placeholder: 'E-mail',
+                    },
+                    identificationType: {
+                        id: 'identificationType',
+                        placeholder: 'Tipo de documento',
+                    },
+                    identificationNumber: {
+                        id: 'identificationNumber',
+                        placeholder: 'Número de documento',
+                    },
+                    // Campos que usan SELECT
+                    installments: {
+                        id: 'installments',
+                        placeholder: 'Cuotas',
+                    },
+                    issuer: {
+                        id: 'issuer',
+                        placeholder: 'Banco emisor',
+                    },
+                },
+                callbacks: {
+                    onFormMounted: error => {
+                        if (error) {
+                            console.error('❌ Error montando formulario:', error);
+                            document.getElementById('status').textContent = 'Error al cargar formulario';
+                            document.getElementById('status').className = 'error';
+                            showMessage('Error: ' + error.message, 'error');
+                        } else {
+                            console.log('✅ Formulario montado correctamente');
+                            document.getElementById('status').textContent = '✅ Formulario listo - Complete los datos de tarjeta';
+                            document.getElementById('status').className = 'success';
+                            showMessage('Formulario cargado correctamente. Puede ingresar los datos de la tarjeta.', 'success');
+                        }
+                    },
+                    onSubmit: event => {
+                        event.preventDefault();
+                        console.log('🔄 Enviando formulario...');
+                        
+                        const submitBtn = document.getElementById('submit-btn');
+                        submitBtn.disabled = true;
+                        submitBtn.textContent = 'Procesando...';
+                        
+                        const formData = cardForm.getCardFormData();
+                        console.log('📦 Datos del formulario:', formData);
+                        
+                        if (formData.token) {
+                            showMessage('✅ Token generado exitosamente! Token: ' + formData.token.substring(0, 20) + '...', 'success');
+                            document.getElementById('status').textContent = '✅ Token generado - Tarjeta lista para usar';
+                            
+                            // Aquí enviarías el token a tu backend
+                            console.log('🎯 Token para enviar al backend:', formData.token);
+                            alert('✅ ¡Tarjeta registrada exitosamente!\nToken: ' + formData.token.substring(0, 20) + '...');
+                        } else {
+                            showMessage('❌ Error: No se pudo generar el token de la tarjeta', 'error');
+                            document.getElementById('status').textContent = '❌ Error generando token';
+                            document.getElementById('status').className = 'error';
+                        }
+                        
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Registrar Tarjeta';
+                    },
+                    onFetching: (resource) => {
+                        console.log('⏳ Cargando recurso:', resource);
+                        document.getElementById('status').textContent = 'Cargando ' + resource + '...';
+                        
+                        return () => {
+                            // Cleanup
+                        };
+                    },
+                    onReady: () => {
+                        console.log('🎉 Formulario listo para usar');
+                    }
+                }
+            });
+            
+        } catch (error) {
+            console.error('💥 Error crítico:', error);
+            document.getElementById('status').textContent = 'Error crítico: ' + error.message;
+            document.getElementById('status').className = 'error';
+            showMessage('Error crítico: ' + error.message, 'error');
+        }
+
+        // Cargar tipos de documento (opcional)
+        document.addEventListener('DOMContentLoaded', function() {
+            const idTypeSelect = document.getElementById('identificationType');
+            // Ya tenemos opciones básicas, pero podríamos cargar más de la API
+        });
+    </script>
+</body>
+</html>
